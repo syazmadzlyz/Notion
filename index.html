@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NOTION+ — A premium student productivity platform redesigned for university students. Manage notes, assignments, deadlines, and study schedules with elegance.">
+  <title>NOTION+ | Student Productivity Platform</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+</head>
+<body>
+
+<!-- ============================================
+     LOGIN PAGE
+     ============================================ -->
+<div id="loginPage" class="login-page">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-logo">
+        <h1>NOTION+</h1>
+        <p>Student Productivity Platform</p>
+      </div>
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="alif@student.edu.my" value="alif@student.edu.my">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" value="password123">
+        </div>
+        <div class="form-row">
+          <label class="checkbox-group">
+            <input type="checkbox" checked>
+            <span>Remember me</span>
+          </label>
+          <a href="#" class="forgot-link">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn-primary" id="loginBtn">Sign In</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     APP LAYOUT (hidden initially)
+     ============================================ -->
+<div id="appLayout" class="app-layout" style="display:none;">
+
+  <!-- Mobile Menu Toggle -->
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">N+</div>
+        <div class="sidebar-brand-text">
+          <h2>NOTION+</h2>
+          <span>Student Edition</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Main</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-item-icon">🏠</span>
+          <span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-page="subjects">
+          <span class="nav-item-icon">📚</span>
+          <span>Subjects</span>
+          <span class="nav-item-badge">5</span>
+        </div>
+        <div class="nav-item" data-page="notes">
+          <span class="nav-item-icon">📝</span>
+          <span>Notes</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Productivity</div>
+        <div class="nav-item" data-page="tasks">
+          <span class="nav-item-icon">✅</span>
+          <span>Task Assistant</span>
+          <span class="nav-item-badge">3</span>
+        </div>
+        <div class="nav-item" data-page="deadlines">
+          <span class="nav-item-icon">⏰</span>
+          <span>Deadlines</span>
+          <span class="nav-item-badge" style="background:var(--danger)">2</span>
+        </div>
+        <div class="nav-item" data-page="planner">
+          <span class="nav-item-icon">📅</span>
+          <span>Study Planner</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Account</div>
+        <div class="nav-item" data-page="profile">
+          <span class="nav-item-icon">👤</span>
+          <span>Profile</span>
+        </div>
+        <div class="nav-item" data-page="settings">
+          <span class="nav-item-icon">⚙️</span>
+          <span>Settings</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user" data-page="profile">
+        <div class="sidebar-avatar">MA</div>
+        <div class="sidebar-user-info">
+          <h4>Muhammad Alif</h4>
+          <span>BIIT Student</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="main-content">
+
+    <!-- ========== TOP BAR ========== -->
+    <header class="top-bar">
+      <div class="breadcrumbs" id="breadcrumbs">
+        <a href="#" data-page="dashboard">Home</a>
+        <span>›</span>
+        <span class="current" id="breadcrumbCurrent">Dashboard</span>
+      </div>
+      <div class="top-bar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearch" placeholder="Search notes, tasks, subjects, assignments...">
+        <!-- Search Results Dropdown -->
+        <div class="search-results-dropdown" id="searchResults" style="display:none;">
+          <div class="search-results-header">Search Results</div>
+          <div id="searchResultsList"></div>
+        </div>
+      </div>
+      <div class="top-bar-actions">
+        <button class="top-bar-btn" id="notifBtn" aria-label="Notifications">
+          🔔
+          <span class="notification-dot"></span>
+        </button>
+        <button class="top-bar-btn" id="settingsBtn" data-page="settings" aria-label="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- ========== PAGE CONTENT ========== -->
+    <div class="page-content">
+
+      <!-- ==============================
+           PAGE: DASHBOARD
+           ============================== -->
+      <section id="page-dashboard" class="page active">
+
+        <!-- Welcome Card -->
+        <div class="welcome-card slide-up">
+          <h2>Assalamualaikum, Alif <span class="wave">👋</span></h2>
+          <p>Ready to stay productive today? You have 3 tasks due today and 2 upcoming deadlines this week.</p>
+          <div class="welcome-stats">
+            <div class="welcome-stat">
+              <div class="welcome-stat-icon tasks">📋</div>
+              <div class="welcome-stat-info">
+                <h4>3</h4>
+                <span>Tasks Today</span>
+              </div>
+            </div>
+            <div class="welcome-stat">
+              <div class="welcome-stat-icon done">✅</div>
+              <div class="welcome-stat-info">
+                <h4>18</h4>
+                <span>Completed</span>
+              </div>
+            </div>
+            <div class="welcome-stat">
+              <div class="welcome-stat-icon streak">🔥</div>
+              <div class="welcome-stat-info">
+                <h4>7</h4>
+                <span>Day Streak</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 1: Tasks, Deadlines, Notes -->
+        <div class="dashboard-grid">
+
+          <!-- Today's Tasks -->
+          <div class="card card-glow slide-up stagger-1">
+            <div class="card-header">
+              <h3><span class="icon">✅</span> Today's Tasks</h3>
+              <span class="card-action" data-page="tasks">View All</span>
+            </div>
+            <div class="task-item">
+              <div class="task-checkbox" data-task="t1"></div>
+              <div class="task-info">
+                <h4>UXD Assignment</h4>
+                <div class="task-meta"><span>UXD</span><span class="dot"></span><span>Due 5:00 PM</span></div>
+              </div>
+              <span class="priority-badge high">High</span>
+            </div>
+            <div class="task-item">
+              <div class="task-checkbox" data-task="t2"></div>
+              <div class="task-info">
+                <h4>Database Lab</h4>
+                <div class="task-meta"><span>Database</span><span class="dot"></span><span>Due 11:59 PM</span></div>
+              </div>
+              <span class="priority-badge medium">Med</span>
+            </div>
+            <div class="task-item">
+              <div class="task-checkbox checked" data-task="t3"></div>
+              <div class="task-info">
+                <h4>Java Quiz</h4>
+                <div class="task-meta"><span>Java</span><span class="dot"></span><span>Completed</span></div>
+              </div>
+              <span class="priority-badge low">Low</span>
+            </div>
+          </div>
+
+          <!-- Upcoming Deadlines -->
+          <div class="card card-glow slide-up stagger-2">
+            <div class="card-header">
+              <h3><span class="icon">⏰</span> Upcoming Deadlines</h3>
+              <span class="card-action" data-page="deadlines">View All</span>
+            </div>
+            <div class="deadline-item">
+              <div class="deadline-date">
+                <span class="month">Jun</span>
+                <span class="day">12</span>
+              </div>
+              <div class="deadline-info">
+                <h4>UXD Final Prototype</h4>
+                <span>UXD • <strong class="text-danger">High</strong></span>
+              </div>
+              <div class="deadline-status red"></div>
+            </div>
+            <div class="deadline-item">
+              <div class="deadline-date">
+                <span class="month">Jun</span>
+                <span class="day">15</span>
+              </div>
+              <div class="deadline-info">
+                <h4>Database Project</h4>
+                <span>Database • <strong class="text-warning">Medium</strong></span>
+              </div>
+              <div class="deadline-status yellow"></div>
+            </div>
+            <div class="deadline-item">
+              <div class="deadline-date">
+                <span class="month">Jun</span>
+                <span class="day">20</span>
+              </div>
+              <div class="deadline-info">
+                <h4>Java Final Assessment</h4>
+                <span>Java • <strong class="text-success">Low</strong></span>
+              </div>
+              <div class="deadline-status green"></div>
+            </div>
+          </div>
+
+          <!-- Recent Notes -->
+          <div class="card card-glow slide-up stagger-3">
+            <div class="card-header">
+              <h3><span class="icon">📝</span> Recent Notes</h3>
+              <span class="card-action" data-page="notes">View All</span>
+            </div>
+            <div class="note-mini" data-page="notes">
+              <h4>UX Research Notes</h4>
+              <p>Key takeaways from observation and user interviews. Empathy mapping process for student personas...</p>
+              <span class="note-mini-tag">UXD</span>
+            </div>
+            <div class="note-mini" data-page="notes">
+              <h4>Database Revision</h4>
+              <p>1NF, 2NF, 3NF normalization. SQL JOIN operations with student enrollment tables...</p>
+              <span class="note-mini-tag">Database</span>
+            </div>
+            <div class="note-mini" data-page="notes">
+              <h4>Java OOP Concepts</h4>
+              <p>Encapsulation, inheritance, polymorphism, abstraction. Code examples and UML diagrams...</p>
+              <span class="note-mini-tag">Java</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Subject Hub, Productivity, Quick Actions -->
+        <div class="dashboard-grid">
+
+          <!-- Subject Hub -->
+          <div class="card card-glow slide-up stagger-4">
+            <div class="card-header">
+              <h3><span class="icon">📚</span> Subject Hub</h3>
+              <span class="card-action" data-page="subjects">View All</span>
+            </div>
+            <div class="subject-grid">
+              <div class="subject-card" data-page="subjects">
+                <div class="subject-card-icon">🎨</div>
+                <h4>UXD</h4>
+                <span>3 tasks</span>
+              </div>
+              <div class="subject-card" data-page="subjects">
+                <div class="subject-card-icon">💻</div>
+                <h4>ICT</h4>
+                <span>1 task</span>
+              </div>
+              <div class="subject-card" data-page="subjects">
+                <div class="subject-card-icon">🗄️</div>
+                <h4>Database</h4>
+                <span>2 tasks</span>
+              </div>
+              <div class="subject-card" data-page="subjects">
+                <div class="subject-card-icon">☕</div>
+                <h4>Java</h4>
+                <span>2 tasks</span>
+              </div>
+              <div class="subject-card" data-page="subjects">
+                <div class="subject-card-icon">🌐</div>
+                <h4>Web Dev</h4>
+                <span>1 task</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Productivity Score -->
+          <div class="card card-glow slide-up stagger-5">
+            <div class="card-header">
+              <h3><span class="icon">📊</span> Productivity Score</h3>
+            </div>
+            <div class="productivity-ring">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="54"/>
+                <circle class="ring-fill" cx="60" cy="60" r="54" id="productivityRing"/>
+              </svg>
+              <div class="productivity-value">
+                <h3>85%</h3>
+                <span>Score</span>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <p style="font-size:13px;color:var(--gray-400);">Great progress! You're ahead of last week.</p>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card card-glow slide-up stagger-6">
+            <div class="card-header">
+              <h3><span class="icon">⚡</span> Quick Actions</h3>
+            </div>
+            <div class="quick-actions-grid">
+              <button class="quick-action-btn" id="qaAddNote">
+                <span class="qa-icon">📝</span>
+                <span>Add Note</span>
+              </button>
+              <button class="quick-action-btn" id="qaAddAssignment">
+                <span class="qa-icon">📋</span>
+                <span>Add Assignment</span>
+              </button>
+              <button class="quick-action-btn" id="qaCreateTask">
+                <span class="qa-icon">✅</span>
+                <span>Create Task</span>
+              </button>
+              <button class="quick-action-btn" id="qaOpenPlanner">
+                <span class="qa-icon">📅</span>
+                <span>Open Planner</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Weekly Progress, Amanah Progress Tracker, Prayer -->
+        <div class="dashboard-grid">
+
+          <!-- Weekly Progress -->
+          <div class="card card-glow slide-up stagger-7">
+            <div class="card-header">
+              <h3><span class="icon">📈</span> Weekly Progress</h3>
+            </div>
+            <div class="weekly-progress-summary">
+              <div class="weekly-progress-text">
+                <span class="wp-completed">18</span> of <span class="wp-total">20</span> tasks completed
+              </div>
+              <div class="progress-track" style="margin-top:12px;height:10px;">
+                <div class="progress-fill" id="weeklyProgressFill" style="width:90%;"></div>
+              </div>
+              <div style="text-align:right;margin-top:6px;">
+                <span style="font-size:13px;font-weight:700;color:var(--accent);">90%</span>
+              </div>
+            </div>
+            <div class="progress-bars" style="margin-top:16px;">
+              <div class="progress-bar-col"><div class="progress-bar" style="height:45%"></div><span>Mon</span></div>
+              <div class="progress-bar-col"><div class="progress-bar" style="height:70%"></div><span>Tue</span></div>
+              <div class="progress-bar-col"><div class="progress-bar" style="height:55%"></div><span>Wed</span></div>
+              <div class="progress-bar-col"><div class="progress-bar" style="height:85%"></div><span>Thu</span></div>
+              <div class="progress-bar-col"><div class="progress-bar" style="height:60%"></div><span>Fri</span></div>
+              <div class="progress-bar-col"><div class="progress-bar" style="height:30%"></div><span>Sat</span></div>
+              <div class="progress-bar-col"><div class="progress-bar" style="height:40%"></div><span>Sun</span></div>
+            </div>
+          </div>
+
+          <!-- ISLAMIC FEATURE #1: Amanah Progress Tracker -->
+          <div class="amanah-card slide-up stagger-8">
+            <div class="amanah-icon">🕌</div>
+            <h3>Amanah Progress</h3>
+            <div class="amanah-stats-grid">
+              <div class="amanah-stat">
+                <div class="amanah-stat-value">20</div>
+                <div class="amanah-stat-label">Tasks Assigned</div>
+              </div>
+              <div class="amanah-stat">
+                <div class="amanah-stat-value text-success">18</div>
+                <div class="amanah-stat-label">Completed</div>
+              </div>
+              <div class="amanah-stat">
+                <div class="amanah-stat-value text-warning">2</div>
+                <div class="amanah-stat-label">Pending</div>
+              </div>
+            </div>
+            <div class="amanah-progress-bar">
+              <div class="amanah-progress-label">
+                <span>Fulfilment</span>
+                <span class="text-accent">90% Fulfilled</span>
+              </div>
+              <div class="progress-track" style="height:8px;">
+                <div class="progress-fill" style="width:90%;"></div>
+              </div>
+            </div>
+            <blockquote>"Fulfil your responsibilities with honesty and discipline."</blockquote>
+          </div>
+
+          <!-- ISLAMIC FEATURE #2: Prayer-Aware Study Planner -->
+          <div class="prayer-card slide-up stagger-8">
+            <div class="card-header">
+              <h3><span class="icon">🌙</span> Prayer Times</h3>
+            </div>
+            <div class="prayer-next">
+              <span>Next Prayer</span>
+              <h3 id="nextPrayerName">Dhuhr</h3>
+              <div class="countdown" id="prayerCountdown">in 1h 23m</div>
+            </div>
+            <div class="prayer-list">
+              <div class="prayer-item">
+                <span class="prayer-name">Fajr</span>
+                <span class="prayer-time">5:45 AM</span>
+              </div>
+              <div class="prayer-item active">
+                <span class="prayer-name">Dhuhr</span>
+                <span class="prayer-time">1:15 PM</span>
+              </div>
+              <div class="prayer-item">
+                <span class="prayer-name">Asr</span>
+                <span class="prayer-time">4:40 PM</span>
+              </div>
+              <div class="prayer-item">
+                <span class="prayer-name">Maghrib</span>
+                <span class="prayer-time">7:25 PM</span>
+              </div>
+              <div class="prayer-item">
+                <span class="prayer-name">Isha</span>
+                <span class="prayer-time">8:40 PM</span>
+              </div>
+            </div>
+            <div class="prayer-suggestion">
+              <span class="prayer-suggestion-icon">🧘</span>
+              "Take a short break for prayer and return refreshed."
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==============================
+           PAGE: SUBJECTS
+           ============================== -->
+      <section id="page-subjects" class="page">
+        <div class="page-header">
+          <h1>📚 Subject Hub</h1>
+          <p>Manage your academic subjects, notes, and resources in one place.</p>
+        </div>
+
+        <div class="subjects-page-grid">
+
+          <!-- UXD -->
+          <div class="subject-page-card slide-up stagger-1">
+            <div class="subject-page-icon">🎨</div>
+            <h3>User Experience Design</h3>
+            <p>BIIT 2301 • Semester 2</p>
+            <div class="subject-stats">
+              <div class="subject-stat"><h5>8</h5><span>Notes</span></div>
+              <div class="subject-stat"><h5>3</h5><span>Assignments</span></div>
+              <div class="subject-stat"><h5>5</h5><span>Resources</span></div>
+              <div class="subject-stat"><h5>78%</h5><span>Progress</span></div>
+            </div>
+            <div class="subject-progress">
+              <div class="subject-progress-label"><span>Progress</span><span>78%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:78%"></div></div>
+            </div>
+            <div class="subject-actions">
+              <button class="subject-action-btn" onclick="openModal('noteModal')">+ Note</button>
+              <button class="subject-action-btn" onclick="openModal('resourceModal')">+ Resource</button>
+              <button class="subject-action-btn" data-page="deadlines">Assignments</button>
+            </div>
+          </div>
+
+          <!-- ICT -->
+          <div class="subject-page-card slide-up stagger-2">
+            <div class="subject-page-icon">💻</div>
+            <h3>Information & Communication Technology</h3>
+            <p>BIIT 1201 • Semester 2</p>
+            <div class="subject-stats">
+              <div class="subject-stat"><h5>6</h5><span>Notes</span></div>
+              <div class="subject-stat"><h5>2</h5><span>Assignments</span></div>
+              <div class="subject-stat"><h5>4</h5><span>Resources</span></div>
+              <div class="subject-stat"><h5>85%</h5><span>Progress</span></div>
+            </div>
+            <div class="subject-progress">
+              <div class="subject-progress-label"><span>Progress</span><span>85%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:85%"></div></div>
+            </div>
+            <div class="subject-actions">
+              <button class="subject-action-btn" onclick="openModal('noteModal')">+ Note</button>
+              <button class="subject-action-btn" onclick="openModal('resourceModal')">+ Resource</button>
+              <button class="subject-action-btn" data-page="deadlines">Assignments</button>
+            </div>
+          </div>
+
+          <!-- Database -->
+          <div class="subject-page-card slide-up stagger-3">
+            <div class="subject-page-icon">🗄️</div>
+            <h3>Database Systems</h3>
+            <p>BIIT 2202 • Semester 2</p>
+            <div class="subject-stats">
+              <div class="subject-stat"><h5>10</h5><span>Notes</span></div>
+              <div class="subject-stat"><h5>4</h5><span>Assignments</span></div>
+              <div class="subject-stat"><h5>7</h5><span>Resources</span></div>
+              <div class="subject-stat"><h5>62%</h5><span>Progress</span></div>
+            </div>
+            <div class="subject-progress">
+              <div class="subject-progress-label"><span>Progress</span><span>62%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:62%"></div></div>
+            </div>
+            <div class="subject-actions">
+              <button class="subject-action-btn" onclick="openModal('noteModal')">+ Note</button>
+              <button class="subject-action-btn" onclick="openModal('resourceModal')">+ Resource</button>
+              <button class="subject-action-btn" data-page="deadlines">Assignments</button>
+            </div>
+          </div>
+
+          <!-- Java -->
+          <div class="subject-page-card slide-up stagger-4">
+            <div class="subject-page-icon">☕</div>
+            <h3>Java Programming</h3>
+            <p>BIIT 2103 • Semester 2</p>
+            <div class="subject-stats">
+              <div class="subject-stat"><h5>12</h5><span>Notes</span></div>
+              <div class="subject-stat"><h5>5</h5><span>Assignments</span></div>
+              <div class="subject-stat"><h5>8</h5><span>Resources</span></div>
+              <div class="subject-stat"><h5>71%</h5><span>Progress</span></div>
+            </div>
+            <div class="subject-progress">
+              <div class="subject-progress-label"><span>Progress</span><span>71%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:71%"></div></div>
+            </div>
+            <div class="subject-actions">
+              <button class="subject-action-btn" onclick="openModal('noteModal')">+ Note</button>
+              <button class="subject-action-btn" onclick="openModal('resourceModal')">+ Resource</button>
+              <button class="subject-action-btn" data-page="deadlines">Assignments</button>
+            </div>
+          </div>
+
+          <!-- Web Dev -->
+          <div class="subject-page-card slide-up stagger-5">
+            <div class="subject-page-icon">🌐</div>
+            <h3>Web Development</h3>
+            <p>BIIT 2304 • Semester 2</p>
+            <div class="subject-stats">
+              <div class="subject-stat"><h5>7</h5><span>Notes</span></div>
+              <div class="subject-stat"><h5>3</h5><span>Assignments</span></div>
+              <div class="subject-stat"><h5>6</h5><span>Resources</span></div>
+              <div class="subject-stat"><h5>90%</h5><span>Progress</span></div>
+            </div>
+            <div class="subject-progress">
+              <div class="subject-progress-label"><span>Progress</span><span>90%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:90%"></div></div>
+            </div>
+            <div class="subject-actions">
+              <button class="subject-action-btn" onclick="openModal('noteModal')">+ Note</button>
+              <button class="subject-action-btn" onclick="openModal('resourceModal')">+ Resource</button>
+              <button class="subject-action-btn" data-page="deadlines">Assignments</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================
+           PAGE: NOTES
+           ============================== -->
+      <section id="page-notes" class="page">
+        <div class="page-header">
+          <h1>📝 Notes</h1>
+          <p>Create, organize, and search your academic notes.</p>
+        </div>
+
+        <div class="notes-toolbar">
+          <button class="btn-accent" onclick="openModal('noteModal')">
+            <span>+</span> Create Note
+          </button>
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="uxd">UXD</button>
+          <button class="filter-btn" data-filter="database">Database</button>
+          <button class="filter-btn" data-filter="java">Java</button>
+          <button class="filter-btn" data-filter="ict">ICT</button>
+          <button class="filter-btn" data-filter="webdev">Web Dev</button>
+          <div style="margin-left:auto;">
+            <input type="text" class="form-input-sm" placeholder="🔍 Search notes..." id="noteSearch" style="max-width:240px;">
+          </div>
+        </div>
+
+        <div class="notes-grid" id="notesGrid">
+
+          <div class="note-card slide-up stagger-1" data-subject="uxd">
+            <div class="note-card-header">
+              <h3>UX Research Notes</h3>
+              <div class="note-card-actions">
+                <button class="note-action-btn" onclick="openModal('noteModal')" title="Edit">✏️</button>
+                <button class="note-action-btn note-delete-btn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <p>Comprehensive notes on observation techniques, user interview protocols, empathy mapping frameworks, and persona development for the UXD course project. Key methodologies include contextual inquiry and think-aloud protocols.</p>
+            <div class="note-card-footer">
+              <div class="note-card-tags">
+                <span class="note-tag">UXD</span>
+                <span class="note-tag">Research</span>
+              </div>
+              <span class="note-card-date">Jun 8, 2026</span>
+            </div>
+          </div>
+
+          <div class="note-card slide-up stagger-2" data-subject="uxd">
+            <div class="note-card-header">
+              <h3>Persona Analysis</h3>
+              <div class="note-card-actions">
+                <button class="note-action-btn" onclick="openModal('noteModal')" title="Edit">✏️</button>
+                <button class="note-action-btn note-delete-btn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <p>Detailed persona analysis for university students aged 20–25. Pain points, goals, motivations, and behavioral patterns mapped from empathy map research. Persona: "Alif" — a BIIT student who needs speed, clarity, and organization.</p>
+            <div class="note-card-footer">
+              <div class="note-card-tags">
+                <span class="note-tag">UXD</span>
+                <span class="note-tag">Persona</span>
+              </div>
+              <span class="note-card-date">Jun 7, 2026</span>
+            </div>
+          </div>
+
+          <div class="note-card slide-up stagger-3" data-subject="database">
+            <div class="note-card-header">
+              <h3>Database Revision — Normalization</h3>
+              <div class="note-card-actions">
+                <button class="note-action-btn" onclick="openModal('noteModal')" title="Edit">✏️</button>
+                <button class="note-action-btn note-delete-btn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <p>Complete revision notes on 1NF, 2NF, 3NF, and BCNF normalization forms. Includes step-by-step decomposition examples using student enrollment database. Practice exercises with functional dependencies.</p>
+            <div class="note-card-footer">
+              <div class="note-card-tags">
+                <span class="note-tag">Database</span>
+                <span class="note-tag">Revision</span>
+              </div>
+              <span class="note-card-date">Jun 6, 2026</span>
+            </div>
+          </div>
+
+          <div class="note-card slide-up stagger-4" data-subject="java">
+            <div class="note-card-header">
+              <h3>Java OOP Concepts</h3>
+              <div class="note-card-actions">
+                <button class="note-action-btn" onclick="openModal('noteModal')" title="Edit">✏️</button>
+                <button class="note-action-btn note-delete-btn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <p>Object-Oriented Programming fundamentals including encapsulation, inheritance, polymorphism, and abstraction. Code examples for each pillar with UML class diagrams and real-world analogies.</p>
+            <div class="note-card-footer">
+              <div class="note-card-tags">
+                <span class="note-tag">Java</span>
+                <span class="note-tag">OOP</span>
+              </div>
+              <span class="note-card-date">Jun 5, 2026</span>
+            </div>
+          </div>
+
+          <div class="note-card slide-up stagger-5" data-subject="uxd">
+            <div class="note-card-header">
+              <h3>User Journey Mapping</h3>
+              <div class="note-card-actions">
+                <button class="note-action-btn" onclick="openModal('noteModal')" title="Edit">✏️</button>
+                <button class="note-action-btn note-delete-btn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <p>Steps to create effective user journey maps. Touchpoints, emotions, pain points analysis. Applied to the Notion redesign project to identify areas for improvement in student workflow.</p>
+            <div class="note-card-footer">
+              <div class="note-card-tags">
+                <span class="note-tag">UXD</span>
+                <span class="note-tag">Journey Map</span>
+              </div>
+              <span class="note-card-date">Jun 4, 2026</span>
+            </div>
+          </div>
+
+          <div class="note-card slide-up stagger-6" data-subject="webdev">
+            <div class="note-card-header">
+              <h3>CSS Grid & Flexbox</h3>
+              <div class="note-card-actions">
+                <button class="note-action-btn" onclick="openModal('noteModal')" title="Edit">✏️</button>
+                <button class="note-action-btn note-delete-btn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <p>Modern CSS layout techniques comparison. Grid for 2D layouts, Flexbox for 1D alignment. Responsive design patterns with media queries and container queries for mobile-first development.</p>
+            <div class="note-card-footer">
+              <div class="note-card-tags">
+                <span class="note-tag">Web Dev</span>
+                <span class="note-tag">CSS</span>
+              </div>
+              <span class="note-card-date">Jun 3, 2026</span>
+            </div>
+          </div>
+
+          <div class="note-card slide-up stagger-7" data-subject="database">
+            <div class="note-card-header">
+              <h3>SQL JOIN Operations</h3>
+              <div class="note-card-actions">
+                <button class="note-action-btn" onclick="openModal('noteModal')" title="Edit">✏️</button>
+                <button class="note-action-btn note-delete-btn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <p>INNER JOIN, LEFT JOIN, RIGHT JOIN, FULL OUTER JOIN with examples using student and course tables. Visual Venn diagram representations and performance considerations for large datasets.</p>
+            <div class="note-card-footer">
+              <div class="note-card-tags">
+                <span class="note-tag">Database</span>
+                <span class="note-tag">SQL</span>
+              </div>
+              <span class="note-card-date">Jun 2, 2026</span>
+            </div>
+          </div>
+
+          <div class="note-card slide-up stagger-8" data-subject="ict">
+            <div class="note-card-header">
+              <h3>Network Fundamentals</h3>
+              <div class="note-card-actions">
+                <button class="note-action-btn" onclick="openModal('noteModal')" title="Edit">✏️</button>
+                <button class="note-action-btn note-delete-btn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <p>OSI Model layers explained with real-world examples. TCP/IP protocols, IP addressing (IPv4 & IPv6), subnetting calculations, and common networking tools like ping, traceroute.</p>
+            <div class="note-card-footer">
+              <div class="note-card-tags">
+                <span class="note-tag">ICT</span>
+                <span class="note-tag">Networking</span>
+              </div>
+              <span class="note-card-date">Jun 1, 2026</span>
+            </div>
+          </div>
+
+          <div class="note-card slide-up" data-subject="java">
+            <div class="note-card-header">
+              <h3>Java Collections Framework</h3>
+              <div class="note-card-actions">
+                <button class="note-action-btn" onclick="openModal('noteModal')" title="Edit">✏️</button>
+                <button class="note-action-btn note-delete-btn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <p>ArrayList, LinkedList, HashMap, TreeMap, HashSet comparisons. Time complexity analysis for common operations. Iterator and enhanced for-loop patterns with generics.</p>
+            <div class="note-card-footer">
+              <div class="note-card-tags">
+                <span class="note-tag">Java</span>
+                <span class="note-tag">Collections</span>
+              </div>
+              <span class="note-card-date">May 30, 2026</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================
+           PAGE: TASK ASSISTANT
+           ============================== -->
+      <section id="page-tasks" class="page">
+        <div class="page-header">
+          <h1>✅ Academic Task Assistant</h1>
+          <p>Create and manage your academic tasks with smart scheduling.</p>
+        </div>
+
+        <div class="tasks-layout">
+
+          <!-- Task Creation Form -->
+          <div class="task-form-panel slide-up">
+            <h3>📋 Create New Task</h3>
+            <form id="taskForm">
+              <div class="form-group-sm">
+                <label>Task Name</label>
+                <input type="text" class="form-input-sm" placeholder="e.g. UXD Assignment 3" id="taskName">
+              </div>
+              <div class="form-group-sm">
+                <label>Subject</label>
+                <select class="form-input-sm" id="taskSubject">
+                  <option value="">Select Subject</option>
+                  <option value="uxd">User Experience Design</option>
+                  <option value="ict">ICT</option>
+                  <option value="database">Database Systems</option>
+                  <option value="java">Java Programming</option>
+                  <option value="webdev">Web Development</option>
+                </select>
+              </div>
+              <div class="form-group-sm">
+                <label>Due Date</label>
+                <input type="date" class="form-input-sm" id="taskDueDate">
+              </div>
+              <div class="form-group-sm">
+                <label>Priority</label>
+                <div class="priority-selector">
+                  <div class="priority-option high selected" data-priority="high">🔴 High</div>
+                  <div class="priority-option medium" data-priority="medium">🟡 Medium</div>
+                  <div class="priority-option low" data-priority="low">🟢 Low</div>
+                </div>
+              </div>
+              <div class="form-group-sm">
+                <label>Reminder</label>
+                <select class="form-input-sm" id="taskReminder">
+                  <option value="none">No Reminder</option>
+                  <option value="15min">15 minutes before</option>
+                  <option value="1hour">1 hour before</option>
+                  <option value="1day" selected>1 day before</option>
+                </select>
+              </div>
+              <div class="form-group-sm">
+                <label>Recurring Schedule</label>
+                <div class="recurring-options">
+                  <div class="recurring-option" data-recurring="none">None</div>
+                  <div class="recurring-option" data-recurring="daily">Daily</div>
+                  <div class="recurring-option selected" data-recurring="weekly">Weekly</div>
+                  <div class="recurring-option" data-recurring="monthly">Monthly</div>
+                  <div class="recurring-option" data-recurring="custom">Custom</div>
+                </div>
+              </div>
+              <!-- Custom Recurring Panel -->
+              <div class="form-group-sm custom-recurring-panel" id="customRecurringPanel" style="display:none;">
+                <label>Custom Recurrence</label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <span style="font-size:13px;color:var(--gray-400);">Every</span>
+                  <input type="number" class="form-input-sm" value="2" style="width:60px;text-align:center;">
+                  <select class="form-input-sm" style="flex:1;">
+                    <option>Days</option>
+                    <option selected>Weeks</option>
+                    <option>Months</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn-accent" style="width:100%;justify-content:center;margin-top:20px;">
+                ✅ Create Task
+              </button>
+            </form>
+          </div>
+
+          <!-- Task List -->
+          <div class="task-list-panel">
+
+            <div class="task-list-card slide-up stagger-1">
+              <div class="task-checkbox" data-task="tl1"></div>
+              <div class="task-list-content">
+                <h4>UXD Assignment — Final Prototype</h4>
+                <div class="task-list-meta">
+                  <span class="meta-item">🎨 UXD</span>
+                  <span class="meta-item">📅 Jun 12, 2026</span>
+                  <span class="meta-item">🔁 Weekly</span>
+                </div>
+              </div>
+              <span class="priority-badge high">High</span>
+            </div>
+
+            <div class="task-list-card slide-up stagger-2">
+              <div class="task-checkbox" data-task="tl2"></div>
+              <div class="task-list-content">
+                <h4>Database Lab — ER Diagram Submission</h4>
+                <div class="task-list-meta">
+                  <span class="meta-item">🗄️ Database</span>
+                  <span class="meta-item">📅 Jun 10, 2026</span>
+                  <span class="meta-item">🔁 None</span>
+                </div>
+              </div>
+              <span class="priority-badge high">High</span>
+            </div>
+
+            <div class="task-list-card slide-up stagger-3">
+              <div class="task-checkbox" data-task="tl3"></div>
+              <div class="task-list-content">
+                <h4>Java Quiz — Chapter 8: Exception Handling</h4>
+                <div class="task-list-meta">
+                  <span class="meta-item">☕ Java</span>
+                  <span class="meta-item">📅 Jun 14, 2026</span>
+                  <span class="meta-item">🔁 None</span>
+                </div>
+              </div>
+              <span class="priority-badge medium">Med</span>
+            </div>
+
+            <div class="task-list-card slide-up stagger-4">
+              <div class="task-checkbox" data-task="tl4"></div>
+              <div class="task-list-content">
+                <h4>Web Dev — Responsive Portfolio Project</h4>
+                <div class="task-list-meta">
+                  <span class="meta-item">🌐 Web Dev</span>
+                  <span class="meta-item">📅 Jun 18, 2026</span>
+                  <span class="meta-item">🔁 Monthly</span>
+                </div>
+              </div>
+              <span class="priority-badge medium">Med</span>
+            </div>
+
+            <div class="task-list-card slide-up stagger-5">
+              <div class="task-checkbox checked" data-task="tl5"></div>
+              <div class="task-list-content">
+                <h4>ICT Report — Cloud Computing Analysis</h4>
+                <div class="task-list-meta">
+                  <span class="meta-item">💻 ICT</span>
+                  <span class="meta-item">📅 Jun 8, 2026</span>
+                  <span class="meta-item">🔁 None</span>
+                </div>
+              </div>
+              <span class="priority-badge low">Low</span>
+            </div>
+
+            <div class="task-list-card slide-up stagger-6">
+              <div class="task-checkbox checked" data-task="tl6"></div>
+              <div class="task-list-content">
+                <h4>Database Revision — Practice Normalization</h4>
+                <div class="task-list-meta">
+                  <span class="meta-item">🗄️ Database</span>
+                  <span class="meta-item">📅 Jun 7, 2026</span>
+                  <span class="meta-item">🔁 Daily</span>
+                </div>
+              </div>
+              <span class="priority-badge low">Low</span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================
+           PAGE: DEADLINES
+           ============================== -->
+      <section id="page-deadlines" class="page">
+        <div class="page-header">
+          <h1>⏰ Deadline Tracker</h1>
+          <p>Track all your academic deadlines and stay on top of your schedule.</p>
+        </div>
+
+        <div class="deadline-filters">
+          <button class="deadline-filter-btn active" data-dlfilter="all">
+            All <span class="deadline-filter-count">8</span>
+          </button>
+          <button class="deadline-filter-btn" data-dlfilter="upcoming">
+            🟢 Upcoming <span class="deadline-filter-count">3</span>
+          </button>
+          <button class="deadline-filter-btn" data-dlfilter="in-progress">
+            🟡 In Progress <span class="deadline-filter-count">2</span>
+          </button>
+          <button class="deadline-filter-btn" data-dlfilter="overdue">
+            🔴 Overdue <span class="deadline-filter-count">1</span>
+          </button>
+          <button class="deadline-filter-btn" data-dlfilter="completed">
+            ✅ Completed <span class="deadline-filter-count">2</span>
+          </button>
+        </div>
+
+        <div class="deadlines-grid" id="deadlinesGrid">
+
+          <div class="deadline-card status-red slide-up stagger-1" data-status="overdue">
+            <div class="deadline-card-header">
+              <h4>Database ER Diagram</h4>
+              <span class="deadline-card-status overdue">Overdue</span>
+            </div>
+            <div class="deadline-card-body">
+              <div class="deadline-meta"><span class="icon">📚</span> Database Systems</div>
+              <div class="deadline-meta"><span class="icon">📅</span> Jun 8, 2026</div>
+              <div class="deadline-meta"><span class="icon">⚠️</span> 1 day overdue</div>
+            </div>
+          </div>
+
+          <div class="deadline-card status-yellow slide-up stagger-2" data-status="in-progress">
+            <div class="deadline-card-header">
+              <h4>UXD Final Prototype</h4>
+              <span class="deadline-card-status in-progress">In Progress</span>
+            </div>
+            <div class="deadline-card-body">
+              <div class="deadline-meta"><span class="icon">📚</span> User Experience Design</div>
+              <div class="deadline-meta"><span class="icon">📅</span> Jun 12, 2026</div>
+              <div class="deadline-meta"><span class="icon">⏳</span> 3 days remaining</div>
+            </div>
+          </div>
+
+          <div class="deadline-card status-yellow slide-up stagger-3" data-status="in-progress">
+            <div class="deadline-card-header">
+              <h4>Java Quiz — Exception Handling</h4>
+              <span class="deadline-card-status in-progress">In Progress</span>
+            </div>
+            <div class="deadline-card-body">
+              <div class="deadline-meta"><span class="icon">📚</span> Java Programming</div>
+              <div class="deadline-meta"><span class="icon">📅</span> Jun 14, 2026</div>
+              <div class="deadline-meta"><span class="icon">⏳</span> 5 days remaining</div>
+            </div>
+          </div>
+
+          <div class="deadline-card status-green slide-up stagger-4" data-status="upcoming">
+            <div class="deadline-card-header">
+              <h4>Database Project Submission</h4>
+              <span class="deadline-card-status upcoming">Upcoming</span>
+            </div>
+            <div class="deadline-card-body">
+              <div class="deadline-meta"><span class="icon">📚</span> Database Systems</div>
+              <div class="deadline-meta"><span class="icon">📅</span> Jun 15, 2026</div>
+              <div class="deadline-meta"><span class="icon">⏳</span> 6 days remaining</div>
+            </div>
+          </div>
+
+          <div class="deadline-card status-green slide-up stagger-5" data-status="upcoming">
+            <div class="deadline-card-header">
+              <h4>Web Portfolio Project</h4>
+              <span class="deadline-card-status upcoming">Upcoming</span>
+            </div>
+            <div class="deadline-card-body">
+              <div class="deadline-meta"><span class="icon">📚</span> Web Development</div>
+              <div class="deadline-meta"><span class="icon">📅</span> Jun 18, 2026</div>
+              <div class="deadline-meta"><span class="icon">⏳</span> 9 days remaining</div>
+            </div>
+          </div>
+
+          <div class="deadline-card status-green slide-up stagger-6" data-status="upcoming">
+            <div class="deadline-card-header">
+              <h4>Java Final Assessment</h4>
+              <span class="deadline-card-status upcoming">Upcoming</span>
+            </div>
+            <div class="deadline-card-body">
+              <div class="deadline-meta"><span class="icon">📚</span> Java Programming</div>
+              <div class="deadline-meta"><span class="icon">📅</span> Jun 20, 2026</div>
+              <div class="deadline-meta"><span class="icon">⏳</span> 11 days remaining</div>
+            </div>
+          </div>
+
+          <div class="deadline-card status-done slide-up stagger-7" data-status="completed">
+            <div class="deadline-card-header">
+              <h4>ICT Cloud Computing Report</h4>
+              <span class="deadline-card-status completed">Completed</span>
+            </div>
+            <div class="deadline-card-body">
+              <div class="deadline-meta"><span class="icon">📚</span> ICT</div>
+              <div class="deadline-meta"><span class="icon">📅</span> Jun 5, 2026</div>
+              <div class="deadline-meta"><span class="icon">✅</span> Submitted on time</div>
+            </div>
+          </div>
+
+          <div class="deadline-card status-done slide-up stagger-8" data-status="completed">
+            <div class="deadline-card-header">
+              <h4>UXD User Persona Report</h4>
+              <span class="deadline-card-status completed">Completed</span>
+            </div>
+            <div class="deadline-card-body">
+              <div class="deadline-meta"><span class="icon">📚</span> User Experience Design</div>
+              <div class="deadline-meta"><span class="icon">📅</span> Jun 3, 2026</div>
+              <div class="deadline-meta"><span class="icon">✅</span> Submitted on time</div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================
+           PAGE: STUDY PLANNER
+           ============================== -->
+      <section id="page-planner" class="page">
+        <div class="page-header">
+          <h1>📅 Weekly Study Planner</h1>
+          <p>Plan your study sessions, track study hours, and manage your weekly schedule.</p>
+        </div>
+
+        <!-- Planner Stats -->
+        <div class="planner-stats">
+          <div class="planner-stat-card slide-up stagger-1">
+            <div class="stat-value">18.5h</div>
+            <div class="stat-label">Study Hours This Week</div>
+          </div>
+          <div class="planner-stat-card slide-up stagger-2">
+            <div class="stat-value">4</div>
+            <div class="stat-label">Assignments Due</div>
+          </div>
+          <div class="planner-stat-card slide-up stagger-3">
+            <div class="stat-value">2</div>
+            <div class="stat-label">Upcoming Quizzes</div>
+          </div>
+        </div>
+
+        <!-- Week Navigation & Prayer Widget Row -->
+        <div class="planner-header">
+          <div class="planner-week-nav">
+            <button id="prevWeek">‹</button>
+            <span id="weekLabel">Jun 9 — Jun 15, 2026</span>
+            <button id="nextWeek">›</button>
+          </div>
+          <button class="btn-accent" onclick="openModal('sessionModal')">
+            <span>+</span> Add Study Session
+          </button>
+        </div>
+
+        <!-- Prayer Widget on Planner -->
+        <div class="planner-prayer-widget slide-up">
+          <div class="planner-prayer-inner">
+            <span class="planner-prayer-icon">🌙</span>
+            <div class="planner-prayer-info">
+              <span class="planner-prayer-label">Next Prayer:</span>
+              <strong class="planner-prayer-name" id="plannerPrayerName">Dhuhr</strong>
+            </div>
+            <div class="planner-prayer-countdown" id="plannerPrayerCountdown">in 1h 23m</div>
+            <div class="planner-prayer-msg">"Take a short break for prayer and return refreshed."</div>
+          </div>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="planner-grid" id="plannerGrid">
+
+          <!-- Monday -->
+          <div class="planner-day today">
+            <div class="planner-day-header">
+              <div class="day-name">Mon</div>
+              <div class="day-date">9</div>
+            </div>
+            <div class="planner-day-body">
+              <div class="planner-event study">
+                UXD Prototype Work
+                <div class="event-time">9:00 – 11:00 AM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <div class="planner-event assignment">
+                Database Lab
+                <div class="event-time">2:00 – 4:00 PM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <button class="planner-add-btn" onclick="openModal('sessionModal')">+</button>
+            </div>
+          </div>
+
+          <!-- Tuesday -->
+          <div class="planner-day">
+            <div class="planner-day-header">
+              <div class="day-name">Tue</div>
+              <div class="day-date">10</div>
+            </div>
+            <div class="planner-day-body">
+              <div class="planner-event study">
+                Java Revision
+                <div class="event-time">10:00 – 12:00 PM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <div class="planner-event quiz">
+                ICT Quiz Prep
+                <div class="event-time">3:00 – 4:30 PM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <button class="planner-add-btn" onclick="openModal('sessionModal')">+</button>
+            </div>
+          </div>
+
+          <!-- Wednesday -->
+          <div class="planner-day">
+            <div class="planner-day-header">
+              <div class="day-name">Wed</div>
+              <div class="day-date">11</div>
+            </div>
+            <div class="planner-day-body">
+              <div class="planner-event study">
+                Web Dev Practice
+                <div class="event-time">9:00 – 11:30 AM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <div class="planner-event study">
+                Database Revision
+                <div class="event-time">2:00 – 3:30 PM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <button class="planner-add-btn" onclick="openModal('sessionModal')">+</button>
+            </div>
+          </div>
+
+          <!-- Thursday -->
+          <div class="planner-day">
+            <div class="planner-day-header">
+              <div class="day-name">Thu</div>
+              <div class="day-date">12</div>
+            </div>
+            <div class="planner-day-body">
+              <div class="planner-event assignment" style="background:rgba(255,69,58,0.1);border-left-color:var(--danger);">
+                ⚠️ UXD Prototype Due
+                <div class="event-time">11:59 PM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <div class="planner-event study">
+                Java OOP Review
+                <div class="event-time">2:00 – 4:00 PM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <button class="planner-add-btn" onclick="openModal('sessionModal')">+</button>
+            </div>
+          </div>
+
+          <!-- Friday -->
+          <div class="planner-day">
+            <div class="planner-day-header">
+              <div class="day-name">Fri</div>
+              <div class="day-date">13</div>
+            </div>
+            <div class="planner-day-body">
+              <div class="planner-event study">
+                Database Practice
+                <div class="event-time">10:00 – 12:00 PM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <button class="planner-add-btn" onclick="openModal('sessionModal')">+</button>
+            </div>
+          </div>
+
+          <!-- Saturday -->
+          <div class="planner-day">
+            <div class="planner-day-header">
+              <div class="day-name">Sat</div>
+              <div class="day-date">14</div>
+            </div>
+            <div class="planner-day-body">
+              <div class="planner-event quiz">
+                Java Quiz Prep
+                <div class="event-time">9:00 – 11:00 AM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <button class="planner-add-btn" onclick="openModal('sessionModal')">+</button>
+            </div>
+          </div>
+
+          <!-- Sunday -->
+          <div class="planner-day">
+            <div class="planner-day-header">
+              <div class="day-name">Sun</div>
+              <div class="day-date">15</div>
+            </div>
+            <div class="planner-day-body">
+              <div class="planner-event study">
+                Weekly Review
+                <div class="event-time">10:00 – 11:00 AM</div>
+                <div class="event-actions">
+                  <button class="event-edit-btn" onclick="openModal('sessionModal')">✏️</button>
+                  <button class="event-delete-btn" onclick="deleteEvent(this)">🗑️</button>
+                </div>
+              </div>
+              <button class="planner-add-btn" onclick="openModal('sessionModal')">+</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================
+           PAGE: PROFILE
+           ============================== -->
+      <section id="page-profile" class="page">
+
+        <!-- Profile Header -->
+        <div class="profile-header slide-up">
+          <div class="profile-avatar">MA</div>
+          <h2>Muhammad Alif</h2>
+          <p>alif@student.edu.my • BIIT Semester 2</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="profile-stats">
+          <div class="profile-stat-card slide-up stagger-1">
+            <div class="profile-stat-icon">📝</div>
+            <h3>43</h3>
+            <span>Total Notes</span>
+          </div>
+          <div class="profile-stat-card slide-up stagger-2">
+            <div class="profile-stat-icon">✅</div>
+            <h3>28</h3>
+            <span>Completed Tasks</span>
+          </div>
+          <div class="profile-stat-card slide-up stagger-3">
+            <div class="profile-stat-icon">⏱️</div>
+            <h3>124h</h3>
+            <span>Study Hours</span>
+          </div>
+          <div class="profile-stat-card slide-up stagger-4">
+            <div class="profile-stat-icon">📋</div>
+            <h3>17</h3>
+            <span>Assignments Submitted</span>
+          </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="achievements-section">
+          <h3>🏆 Achievements</h3>
+          <div class="achievements-grid">
+            <div class="achievement-card slide-up stagger-5">
+              <div class="achievement-icon gold">🌟</div>
+              <div class="achievement-info">
+                <h4>Academic Starter</h4>
+                <p>Created your first 10 notes and completed 5 tasks. Welcome to NOTION+!</p>
+              </div>
+            </div>
+            <div class="achievement-card slide-up stagger-6">
+              <div class="achievement-icon silver">🎯</div>
+              <div class="achievement-info">
+                <h4>Focused Learner</h4>
+                <p>Maintained a 7-day study streak. Consistency is the key to mastery.</p>
+              </div>
+            </div>
+            <div class="achievement-card slide-up stagger-7">
+              <div class="achievement-icon bronze">⏰</div>
+              <div class="achievement-info">
+                <h4>Deadline Master</h4>
+                <p>Submitted 15 assignments before the deadline. Outstanding time management!</p>
+              </div>
+            </div>
+            <div class="achievement-card slide-up stagger-8">
+              <div class="achievement-icon gold">🚀</div>
+              <div class="achievement-info">
+                <h4>Productivity Champion</h4>
+                <p>Achieved 85%+ productivity score for 4 consecutive weeks. You're unstoppable!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==============================
+           PAGE: SETTINGS
+           ============================== -->
+      <section id="page-settings" class="page">
+        <div class="page-header">
+          <h1>⚙️ Settings</h1>
+          <p>Customize your NOTION+ experience.</p>
+        </div>
+
+        <div class="settings-grid">
+          <!-- General Settings -->
+          <div class="card card-glow slide-up stagger-1">
+            <div class="card-header">
+              <h3><span class="icon">👤</span> Account</h3>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Display Name</h4><p>Muhammad Alif</p></div>
+              <button class="subject-action-btn">Edit</button>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Email</h4><p>alif@student.edu.my</p></div>
+              <button class="subject-action-btn">Edit</button>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Password</h4><p>••••••••</p></div>
+              <button class="subject-action-btn">Change</button>
+            </div>
+          </div>
+
+          <!-- Notification Settings -->
+          <div class="card card-glow slide-up stagger-2">
+            <div class="card-header">
+              <h3><span class="icon">🔔</span> Notifications</h3>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Deadline Reminders</h4><p>Notify before deadlines</p></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Task Reminders</h4><p>Notify for upcoming tasks</p></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Prayer Reminders</h4><p>Notify at prayer times</p></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Achievement Alerts</h4><p>Notify on new achievements</p></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+
+          <!-- Appearance -->
+          <div class="card card-glow slide-up stagger-3">
+            <div class="card-header">
+              <h3><span class="icon">🎨</span> Appearance</h3>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Theme</h4><p>Dark Crimson (Default)</p></div>
+              <button class="subject-action-btn">Change</button>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Language</h4><p>English</p></div>
+              <button class="subject-action-btn">Change</button>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Font Size</h4><p>Medium</p></div>
+              <button class="subject-action-btn">Change</button>
+            </div>
+          </div>
+
+          <!-- Prayer Settings -->
+          <div class="card card-glow slide-up stagger-4">
+            <div class="card-header">
+              <h3><span class="icon">🕌</span> Prayer Settings</h3>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Prayer Calculation</h4><p>JAKIM (Malaysia)</p></div>
+              <button class="subject-action-btn">Change</button>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Study Break on Prayer</h4><p>Auto-suggest break at prayer times</p></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h4>Amanah Tracker</h4><p>Show on Dashboard</p></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-content -->
+  </main>
+
+  <!-- ========== NOTIFICATION PANEL ========== -->
+  <div class="notification-panel" id="notifPanel">
+    <div class="notification-panel-header">
+      <h3>🔔 Notifications</h3>
+      <button class="modal-close" id="closeNotifPanel">✕</button>
+    </div>
+
+    <div class="notif-item unread">
+      <h4>⚠️ UXD Assignment due tomorrow</h4>
+      <p>UXD Final Prototype is due in 3 days. Make sure to submit before Jun 12.</p>
+      <div class="notif-time">2 hours ago</div>
+    </div>
+    <div class="notif-item unread">
+      <h4>📝 Database Quiz in 2 days</h4>
+      <p>Database Lab — ER Diagram submission deadline is approaching.</p>
+      <div class="notif-time">5 hours ago</div>
+    </div>
+    <div class="notif-item unread">
+      <h4>🕌 Prayer Time approaching</h4>
+      <p>Dhuhr prayer time is approaching. Consider taking a short break for prayer.</p>
+      <div class="notif-time">30 minutes ago</div>
+    </div>
+    <div class="notif-item">
+      <h4>✅ Task Completed</h4>
+      <p>ICT Cloud Computing Report has been marked as completed. Great work!</p>
+      <div class="notif-time">1 day ago</div>
+    </div>
+    <div class="notif-item">
+      <h4>🏆 Achievement Unlocked!</h4>
+      <p>You've earned "Focused Learner" badge for maintaining a 7-day study streak!</p>
+      <div class="notif-time">2 days ago</div>
+    </div>
+    <div class="notif-item">
+      <h4>📝 Note Synced</h4>
+      <p>Your Java OOP Concepts note has been synced across all devices.</p>
+      <div class="notif-time">3 days ago</div>
+    </div>
+  </div>
+
+</div><!-- /app-layout -->
+
+<!-- ============================================
+     MODALS
+     ============================================ -->
+
+<!-- Create Note Modal -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📝 Create Note</h3>
+      <button class="modal-close" onclick="closeModal('noteModal')">✕</button>
+    </div>
+    <form id="noteForm">
+      <div class="form-group-sm">
+        <label>Title</label>
+        <input type="text" class="form-input-sm" placeholder="e.g. Chapter 5 Summary" id="noteTitle">
+      </div>
+      <div class="form-group-sm">
+        <label>Subject</label>
+        <select class="form-input-sm" id="noteSubject">
+          <option value="">Select Subject</option>
+          <option value="uxd">User Experience Design</option>
+          <option value="ict">ICT</option>
+          <option value="database">Database Systems</option>
+          <option value="java">Java Programming</option>
+          <option value="webdev">Web Development</option>
+        </select>
+      </div>
+      <div class="form-group-sm">
+        <label>Content</label>
+        <textarea class="form-input-sm" rows="5" placeholder="Write your notes here..." id="noteContent" style="resize:vertical;"></textarea>
+      </div>
+      <div class="form-group-sm">
+        <label>Tags (comma separated)</label>
+        <input type="text" class="form-input-sm" placeholder="e.g. revision, important" id="noteTags">
+      </div>
+      <button type="submit" class="btn-accent" style="width:100%;justify-content:center;margin-top:16px;">
+        📝 Save Note
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Create Task Modal -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✅ Create Task</h3>
+      <button class="modal-close" onclick="closeModal('taskModal')">✕</button>
+    </div>
+    <form id="taskModalForm">
+      <div class="form-group-sm">
+        <label>Task Name</label>
+        <input type="text" class="form-input-sm" placeholder="e.g. Complete Lab Exercise">
+      </div>
+      <div class="form-group-sm">
+        <label>Subject</label>
+        <select class="form-input-sm">
+          <option value="">Select Subject</option>
+          <option value="uxd">User Experience Design</option>
+          <option value="ict">ICT</option>
+          <option value="database">Database Systems</option>
+          <option value="java">Java Programming</option>
+          <option value="webdev">Web Development</option>
+        </select>
+      </div>
+      <div class="form-group-sm">
+        <label>Due Date</label>
+        <input type="date" class="form-input-sm">
+      </div>
+      <div class="form-group-sm">
+        <label>Priority</label>
+        <div class="priority-selector">
+          <div class="priority-option high selected" data-priority="high">🔴 High</div>
+          <div class="priority-option medium" data-priority="medium">🟡 Medium</div>
+          <div class="priority-option low" data-priority="low">🟢 Low</div>
+        </div>
+      </div>
+      <button type="submit" class="btn-accent" style="width:100%;justify-content:center;margin-top:16px;">
+        ✅ Create Task
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Study Session Modal -->
+<div class="modal-overlay" id="sessionModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📅 Add Study Session</h3>
+      <button class="modal-close" onclick="closeModal('sessionModal')">✕</button>
+    </div>
+    <form id="sessionForm">
+      <div class="form-group-sm">
+        <label>Session Title</label>
+        <input type="text" class="form-input-sm" placeholder="e.g. UXD Prototype Work">
+      </div>
+      <div class="form-group-sm">
+        <label>Day</label>
+        <select class="form-input-sm">
+          <option>Monday</option>
+          <option>Tuesday</option>
+          <option>Wednesday</option>
+          <option>Thursday</option>
+          <option>Friday</option>
+          <option>Saturday</option>
+          <option>Sunday</option>
+        </select>
+      </div>
+      <div class="form-group-sm">
+        <label>Start Time</label>
+        <input type="time" class="form-input-sm" value="09:00">
+      </div>
+      <div class="form-group-sm">
+        <label>End Time</label>
+        <input type="time" class="form-input-sm" value="11:00">
+      </div>
+      <div class="form-group-sm">
+        <label>Type</label>
+        <div class="recurring-options">
+          <div class="recurring-option selected" data-type="study">📖 Study</div>
+          <div class="recurring-option" data-type="assignment">📋 Assignment</div>
+          <div class="recurring-option" data-type="quiz">📝 Quiz</div>
+        </div>
+      </div>
+      <button type="submit" class="btn-accent" style="width:100%;justify-content:center;margin-top:16px;">
+        📅 Add Session
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Resource Modal -->
+<div class="modal-overlay" id="resourceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📁 Add Resource</h3>
+      <button class="modal-close" onclick="closeModal('resourceModal')">✕</button>
+    </div>
+    <form id="resourceForm">
+      <div class="form-group-sm">
+        <label>Resource Title</label>
+        <input type="text" class="form-input-sm" placeholder="e.g. Lecture Slides Week 5">
+      </div>
+      <div class="form-group-sm">
+        <label>Subject</label>
+        <select class="form-input-sm">
+          <option value="">Select Subject</option>
+          <option value="uxd">User Experience Design</option>
+          <option value="ict">ICT</option>
+          <option value="database">Database Systems</option>
+          <option value="java">Java Programming</option>
+          <option value="webdev">Web Development</option>
+        </select>
+      </div>
+      <div class="form-group-sm">
+        <label>Resource Type</label>
+        <select class="form-input-sm">
+          <option>Lecture Slides</option>
+          <option>Tutorial Notes</option>
+          <option>Reference Link</option>
+          <option>Past Year Paper</option>
+          <option>Video</option>
+        </select>
+      </div>
+      <div class="form-group-sm">
+        <label>Link / Description</label>
+        <input type="text" class="form-input-sm" placeholder="e.g. https://...">
+      </div>
+      <button type="submit" class="btn-accent" style="width:100%;justify-content:center;margin-top:16px;">
+        📁 Save Resource
+      </button>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
